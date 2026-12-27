@@ -9,21 +9,6 @@ import { SiteFooter, SiteHeader } from "./chrome";
 import { HeroBlock } from "./hero";
 import { errorText } from "./media";
 
-const SIZE_CLASS: Record<string, string> = {
-  wide: "md:col-span-8",
-  portrait: "md:col-span-4",
-  square: "md:col-span-6",
-  full: "md:col-span-12",
-  small: "md:col-span-4",
-};
-const RATIO: Record<string, string> = {
-  wide: "ratio-wide",
-  portrait: "ratio-portrait",
-  square: "ratio-square",
-  full: "ratio-full",
-  small: "ratio-square",
-};
-
 function videoEmbedSrc(url: string): string | null {
   if (!url) return null;
   const yt = url.match(/(?:youtube\.com\/(?:watch\?v=|embed\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
@@ -43,37 +28,34 @@ function Tile({ project, index }: { project: Project; index: number }) {
   const video = project.content?.video;
   const embed = video ? videoEmbedSrc(video) : null;
   const direct = video ? isDirectVideo(video) : false;
+  const ratio = index % 5 === 0 ? "aspect-[3/4]" : index % 3 === 2 ? "aspect-[4/5]" : "aspect-square";
   return (
-    <Link
-      to="/projet/$slug"
-      params={{ slug: project.slug }}
-      className={`group block text-left ${SIZE_CLASS[project.size] ?? "md:col-span-6"} ${index % 3 === 1 ? "md:mt-16" : ""}`}
-    >
-      <div className={`relative overflow-hidden bg-voile ${RATIO[project.size] ?? "ratio-square"}`}>
+    <Link to="/projet/$slug" params={{ slug: project.slug }} className="group mb-3 block break-inside-avoid text-left">
+      <div className={`relative overflow-hidden bg-voile ${ratio}`}>
         {embed ? (
-          <iframe src={embed} title={project.title} className="h-full w-full pointer-events-none" allow="autoplay; encrypted-media" />
+          <iframe src={embed} title={project.title} className="pointer-events-none h-full w-full" allow="autoplay; encrypted-media" />
         ) : direct && video ? (
           <video src={video} className="h-full w-full object-cover" autoPlay muted loop playsInline />
         ) : project.image_url ? (
           <img src={project.image_url} alt="" className="h-full w-full object-cover transition duration-700 group-hover:scale-[1.02]" />
         ) : (
-          <div className="flex h-full items-center justify-center px-6 text-center">
-            <span className="text-3xl font-light tracking-tight text-noir/25 md:text-5xl">{project.title}</span>
+          <div className="flex h-full items-center justify-center px-4 text-center">
+            <span className="text-lg font-light tracking-tight text-noir/25 md:text-2xl">{project.title}</span>
           </div>
         )}
-        <div className="absolute left-4 top-4 flex items-center gap-2">
-          <span className="rounded-full bg-blanc px-3 py-1.5 kicker">{project.category}</span>
-          <span className={`h-2 w-2 rounded-full ${STATUS_CLASS[project.status] ?? "bg-gris"}`} title={project.status} />
+        <div className="absolute left-2 top-2 flex items-center gap-1.5">
+          <span className="rounded-full bg-blanc px-2 py-1 text-[10px] uppercase tracking-[0.14em]">{project.category}</span>
+          <span className={`h-1.5 w-1.5 rounded-full ${STATUS_CLASS[project.status] ?? "bg-gris"}`} title={project.status} />
         </div>
       </div>
-      <div className="mt-3 flex items-start justify-between gap-4">
-        <div>
-          <h3 className="text-xl font-medium tracking-tight md:text-2xl">{project.title}</h3>
-          <p className="mt-1 kicker text-gris">
+      <div className="mt-2 flex items-start justify-between gap-2">
+        <div className="min-w-0">
+          <h3 className="truncate text-sm font-medium tracking-tight md:text-base">{project.title}</h3>
+          <p className="mt-0.5 kicker text-gris">
             {project.status} · {project.year}
           </p>
         </div>
-        <ArrowUpRight className="mt-1 shrink-0 text-gris transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5" size={18} />
+        <ArrowUpRight className="mt-0.5 shrink-0 text-gris" size={14} />
       </div>
     </Link>
   );
@@ -157,6 +139,8 @@ export function Landing({ site }: { site: PublicSite }) {
       setProposalBusy(false);
     }
   };
+
+  const send = async (event: FormEvent) => {
     event.preventDefault();
     setBusy(true);
     setFormStatus("");
@@ -245,7 +229,7 @@ export function Landing({ site }: { site: PublicSite }) {
             {visible.length === 0 ? (
               <p className="py-16 text-sm text-gris">Aucune recherche publiée dans cette catégorie.</p>
             ) : (
-              <div className="mt-12 grid grid-cols-1 gap-x-5 gap-y-14 md:grid-cols-12 md:gap-y-20">
+              <div className="mt-10 columns-2 gap-3 sm:columns-3 lg:columns-4">
                 {visible.map((project, index) => (
                   <Tile key={project.id} project={project} index={index} />
                 ))}

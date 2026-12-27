@@ -417,6 +417,8 @@ export const submitPublicProject = createServerFn({ method: "POST" })
     `;
     return { ok: true as const };
   });
+
+export const sendContribution = createServerFn({ method: "POST" })
   .validator((input: { name?: string; email?: string; skill?: string; project?: string; message?: string; consent?: boolean }) => input ?? {})
   .handler(async ({ data }) => {
     const name = text(data.name, 120).trim();
