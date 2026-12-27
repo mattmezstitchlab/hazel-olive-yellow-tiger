@@ -8,6 +8,8 @@ export type ProjectContent = {
   link?: string;
   video?: string;
   gallery?: string[];
+  submitted_by?: string;
+  submitted_email?: string;
 };
 
 export type Project = {

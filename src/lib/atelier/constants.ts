@@ -48,6 +48,7 @@ export const CATEGORIES = [
 ] as const;
 
 export const STATES = [
+  "Proposition",
   "Hypothèse",
   "Recherche",
   "Expérimentation",
@@ -61,6 +62,7 @@ export const STATES = [
 export const SIZES = ["wide", "portrait", "square", "full", "small"] as const;
 
 export const STATUS_CLASS: Record<string, string> = {
+  Proposition: "bg-gris",
   Hypothèse: "bg-lavande",
   Recherche: "bg-ciel",
   Expérimentation: "bg-mint",

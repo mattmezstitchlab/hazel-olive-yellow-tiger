@@ -605,6 +605,12 @@ export function AtelierStudio() {
               <div>
                 <span className="kicker text-gris">{projectDraft.id ? "Modifier" : "Créer"}</span>
                 <h2 className="mt-2 text-3xl font-semibold tracking-tight">{projectDraft.title || "Nouveau projet"}</h2>
+                {projectDraft.content.submitted_by && (
+                  <p className="mt-2 text-sm text-gris">
+                    Proposition reçue de {projectDraft.content.submitted_by}
+                    {projectDraft.content.submitted_email ? ` (${projectDraft.content.submitted_email})` : ""}
+                  </p>
+                )}
               </div>
               <button type="button" aria-label="Fermer" onClick={() => setProjectDraft(null)}>
                 <X />
@@ -704,13 +710,16 @@ export function AtelierStudio() {
               />
             </label>
             <label className="mt-4 block kicker">
-              Lien vidéo https
+              Lien vidéo (YouTube, Vimeo, Google Drive ou .mp4/.webm)
               <input
                 value={projectDraft.content.video ?? ""}
                 onChange={(e) => setProjectDraft({ ...projectDraft, content: { ...projectDraft.content, video: e.target.value } })}
                 className={field}
-                placeholder="https://youtube.com/... ou vimeo..."
+                placeholder="https://… (remplace l’image si présent, en boucle)"
               />
+              <p className="mt-1 text-xs font-normal normal-case tracking-normal text-gris">
+                Si renseigné, la vidéo s’affiche à la place de l’image (lecture en boucle, muette).
+              </p>
             </label>
             <div className="mt-6 flex flex-wrap gap-5 text-sm">
               <label className="flex items-center gap-2">

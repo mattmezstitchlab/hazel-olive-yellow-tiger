@@ -60,6 +60,8 @@ function asContent(value: unknown): ProjectContent {
     link: cleanLink(text(source.link, 2000)),
     video: cleanLink(text(source.video, 2000)),
     gallery,
+    submitted_by: text(source.submitted_by, 120),
+    submitted_email: text(source.submitted_email, 180),
   };
 }
 
@@ -373,7 +375,48 @@ export const deleteJournal = createServerFn({ method: "POST" })
     return { ok: true as const };
   });
 
-export const sendContribution = createServerFn({ method: "POST" })
+export const submitPublicProject = createServerFn({ method: "POST" })
+  .validator((input: {
+    name?: string;
+    email?: string;
+    title?: string;
+    category?: string;
+    year?: string;
+    description?: string;
+    image_url?: string;
+    video?: string;
+  }) => input ?? {})
+  .handler(async ({ data }) => {
+    const name = text(data.name, 120).trim();
+    const email = text(data.email, 180).trim().toLowerCase();
+    const title = text(data.title, 180).trim();
+    if (name.length < 2) throw new Error("Indiquez votre nom.");
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Error("Adresse e-mail invalide.");
+    if (title.length < 3) throw new Error("Le titre du projet est requis.");
+    const category = CATEGORY_SET.has(String(data.category)) ? String(data.category) : "Expérimentations";
+    const year = text(data.year, 8).trim() || String(new Date().getFullYear());
+    const description = text(data.description, 4000).trim();
+    let image = "";
+    try {
+      image = cleanMedia(text(data.image_url, 2_000_000));
+    } catch {
+      image = "";
+    }
+    const video = cleanLink(text(data.video, 2000));
+    const content: ProjectContent = {
+      submitted_by: name,
+      submitted_email: email,
+      video: video || undefined,
+    };
+    const sql = await getSql();
+    const slug = await uniqueSlug(title);
+    const orderRows = await sql<{ next: number }>`select coalesce(max(sort_order), 0) + 1 as next from projects`;
+    await sql`
+      insert into projects (slug, title, category, year, status, image_url, description, content, size, featured, published, sort_order)
+      values (${slug}, ${title}, ${category}, ${year}, ${"Proposition"}, ${image}, ${description}, ${JSON.stringify(content)}::jsonb, ${"square"}, false, false, ${Number(orderRows[0]?.next ?? 1)})
+    `;
+    return { ok: true as const };
+  });
   .validator((input: { name?: string; email?: string; skill?: string; project?: string; message?: string; consent?: boolean }) => input ?? {})
   .handler(async ({ data }) => {
     const name = text(data.name, 120).trim();

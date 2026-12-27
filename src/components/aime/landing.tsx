@@ -2,12 +2,12 @@ import { useMemo, useState, type FormEvent } from "react";
 import { Link, useRouter } from "@tanstack/react-router";
 import { ArrowUpRight, ChevronDown, Pencil, X } from "lucide-react";
 import { CATEGORIES, CONTENT_KEYS, STATUS_CLASS, isOwnerEmail } from "@/lib/atelier/constants";
-import { saveContents, sendContribution } from "@/lib/atelier/server";
+import { saveContents, sendContribution, submitPublicProject } from "@/lib/atelier/server";
 import type { Project, PublicSite } from "@/lib/atelier/types";
 import { useCurrentUserState } from "@/lib/auth/use-current-user";
 import { SiteFooter, SiteHeader } from "./chrome";
 import { HeroBlock } from "./hero";
-import { errorText, formatDate } from "./media";
+import { errorText } from "./media";
 
 const SIZE_CLASS: Record<string, string> = {
   wide: "md:col-span-8",
@@ -24,7 +24,25 @@ const RATIO: Record<string, string> = {
   small: "ratio-square",
 };
 
+function videoEmbedSrc(url: string): string | null {
+  if (!url) return null;
+  const yt = url.match(/(?:youtube\.com\/(?:watch\?v=|embed\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
+  if (yt) return `https://www.youtube.com/embed/${yt[1]}?autoplay=1&mute=1&loop=1&playlist=${yt[1]}&controls=0&rel=0`;
+  const vm = url.match(/vimeo\.com\/(?:video\/)?(\d+)/);
+  if (vm) return `https://player.vimeo.com/video/${vm[1]}?autoplay=1&muted=1&loop=1&background=1`;
+  const gd = url.match(/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/);
+  if (gd) return `https://drive.google.com/file/d/${gd[1]}/preview`;
+  return null;
+}
+
+function isDirectVideo(url: string): boolean {
+  return /\.(mp4|webm|ogg)(\?|$)/i.test(url) || url.includes("drive.google.com/uc");
+}
+
 function Tile({ project, index }: { project: Project; index: number }) {
+  const video = project.content?.video;
+  const embed = video ? videoEmbedSrc(video) : null;
+  const direct = video ? isDirectVideo(video) : false;
   return (
     <Link
       to="/projet/$slug"
@@ -32,7 +50,11 @@ function Tile({ project, index }: { project: Project; index: number }) {
       className={`group block text-left ${SIZE_CLASS[project.size] ?? "md:col-span-6"} ${index % 3 === 1 ? "md:mt-16" : ""}`}
     >
       <div className={`relative overflow-hidden bg-voile ${RATIO[project.size] ?? "ratio-square"}`}>
-        {project.image_url ? (
+        {embed ? (
+          <iframe src={embed} title={project.title} className="h-full w-full pointer-events-none" allow="autoplay; encrypted-media" />
+        ) : direct && video ? (
+          <video src={video} className="h-full w-full object-cover" autoPlay muted loop playsInline />
+        ) : project.image_url ? (
           <img src={project.image_url} alt="" className="h-full w-full object-cover transition duration-700 group-hover:scale-[1.02]" />
         ) : (
           <div className="flex h-full items-center justify-center px-6 text-center">
@@ -69,6 +91,18 @@ export function Landing({ site }: { site: PublicSite }) {
   const [notice, setNotice] = useState("");
   const [form, setForm] = useState({ name: "", email: "", skill: "", project: "", message: "", consent: false });
   const [formStatus, setFormStatus] = useState("");
+  const [proposal, setProposal] = useState({
+    name: "",
+    email: "",
+    title: "",
+    category: "Expérimentations",
+    year: String(new Date().getFullYear()),
+    description: "",
+    image_url: "",
+    video: "",
+  });
+  const [proposalStatus, setProposalStatus] = useState("");
+  const [proposalBusy, setProposalBusy] = useState(false);
   const [busy, setBusy] = useState(false);
   const content = site.content;
   const visible = useMemo(
@@ -100,7 +134,29 @@ export function Landing({ site }: { site: PublicSite }) {
     }
   };
 
-  const send = async (event: FormEvent) => {
+  const sendProposal = async (event: FormEvent) => {
+    event.preventDefault();
+    setProposalBusy(true);
+    setProposalStatus("");
+    try {
+      await submitPublicProject({ data: proposal });
+      setProposalStatus("Merci. Votre proposition a été transmise. Elle apparaîtra dans l’atelier pour validation.");
+      setProposal({
+        name: "",
+        email: "",
+        title: "",
+        category: "Expérimentations",
+        year: String(new Date().getFullYear()),
+        description: "",
+        image_url: "",
+        video: "",
+      });
+    } catch (error) {
+      setProposalStatus(errorText(error));
+    } finally {
+      setProposalBusy(false);
+    }
+  };
     event.preventDefault();
     setBusy(true);
     setFormStatus("");
@@ -201,37 +257,65 @@ export function Landing({ site }: { site: PublicSite }) {
           </div>
         </section>
 
-        <section id="journal" className="scroll-mt-20 py-24 md:py-36">
+        <section id="proposer" className="scroll-mt-20 py-24 md:py-36 bg-papier">
           <div className="shell">
             <div className="grid gap-8 md:grid-cols-12">
               <div className="md:col-span-5">
-                <span className="kicker text-gris">03 / Carnet vivant</span>
+                <span className="kicker text-gris">03 / Proposer une recherche</span>
                 <h2 className="mt-5 text-xxl">
-                  Journal
+                  Un projet
                   <br />
-                  de recherche.
+                  me concernant.
                 </h2>
               </div>
               <p className="max-w-sm text-lg leading-relaxed md:col-span-5 md:col-start-8">
-                Des fragments, des intuitions et des étapes intermédiaires. La recherche comme œuvre ouverte.
+                Agents, collaborateurs, ou toute personne : proposez un projet lié à mon travail. Il arrivera dans l’atelier pour validation, sans accès direct.
               </p>
             </div>
-            <div className="mt-14 border-t border-noir/15">
-              {site.journal.length === 0 ? (
-                <p className="py-12 text-sm text-gris">Le carnet s’écrit. Les nouvelles notes apparaîtront ici.</p>
-              ) : (
-                site.journal.map((entry) => (
-                  <article key={entry.id} className="grid gap-4 border-b border-noir/15 py-7 md:grid-cols-12">
-                    <time className="kicker text-gris md:col-span-3">{formatDate(entry.created_at)}</time>
-                    <div className="md:col-span-6">
-                      <h3 className="text-xl tracking-tight">{entry.title}</h3>
-                      <p className="mt-3 whitespace-pre-line text-sm leading-relaxed text-gris">{entry.body}</p>
-                    </div>
-                    {entry.image_url && <img src={entry.image_url} alt="" className="ratio-wide w-full object-cover md:col-span-3" />}
-                  </article>
-                ))
-              )}
-            </div>
+            <form onSubmit={(e) => void sendProposal(e)} className="mt-14 max-w-2xl space-y-5 border-t border-noir/15 pt-10">
+              <div className="grid gap-4 md:grid-cols-2">
+                <label className="kicker">
+                  Votre nom
+                  <input required value={proposal.name} onChange={(e) => setProposal({ ...proposal, name: e.target.value })} className="mt-2 w-full border-b border-noir/20 bg-transparent py-3 text-base outline-none focus:border-mint" />
+                </label>
+                <label className="kicker">
+                  E-mail
+                  <input required type="email" value={proposal.email} onChange={(e) => setProposal({ ...proposal, email: e.target.value })} className="mt-2 w-full border-b border-noir/20 bg-transparent py-3 text-base outline-none focus:border-mint" />
+                </label>
+              </div>
+              <label className="kicker">
+                Titre du projet
+                <input required value={proposal.title} onChange={(e) => setProposal({ ...proposal, title: e.target.value })} className="mt-2 w-full border-b border-noir/20 bg-transparent py-3 text-base outline-none focus:border-mint" />
+              </label>
+              <div className="grid gap-4 md:grid-cols-2">
+                <label className="kicker">
+                  Catégorie
+                  <select value={proposal.category} onChange={(e) => setProposal({ ...proposal, category: e.target.value })} className="mt-2 w-full border-b border-noir/20 bg-transparent py-3 text-base outline-none">
+                    {CATEGORIES.map((c) => <option key={c}>{c}</option>)}
+                  </select>
+                </label>
+                <label className="kicker">
+                  Année
+                  <input value={proposal.year} onChange={(e) => setProposal({ ...proposal, year: e.target.value })} className="mt-2 w-full border-b border-noir/20 bg-transparent py-3 text-base outline-none focus:border-mint" />
+                </label>
+              </div>
+              <label className="kicker">
+                Présentation
+                <textarea value={proposal.description} onChange={(e) => setProposal({ ...proposal, description: e.target.value })} rows={4} className="mt-2 w-full border-b border-noir/20 bg-transparent py-3 text-base outline-none focus:border-mint" />
+              </label>
+              <label className="kicker">
+                Image (URL https)
+                <input value={proposal.image_url} onChange={(e) => setProposal({ ...proposal, image_url: e.target.value })} placeholder="https://" className="mt-2 w-full border-b border-noir/20 bg-transparent py-3 text-base outline-none focus:border-mint" />
+              </label>
+              <label className="kicker">
+                Vidéo (YouTube, Vimeo, Drive ou .mp4)
+                <input value={proposal.video} onChange={(e) => setProposal({ ...proposal, video: e.target.value })} placeholder="https://" className="mt-2 w-full border-b border-noir/20 bg-transparent py-3 text-base outline-none focus:border-mint" />
+              </label>
+              <button disabled={proposalBusy} className="mt-4 flex h-12 items-center gap-2 bg-noir px-6 kicker text-blanc disabled:opacity-50">
+                Envoyer la proposition
+              </button>
+              {proposalStatus && <p className="text-sm text-gris">{proposalStatus}</p>}
+            </form>
           </div>
         </section>
 

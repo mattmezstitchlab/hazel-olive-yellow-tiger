@@ -13,6 +13,24 @@ const BLOCKS: [keyof Project["content"], string][] = [
   ["skills", "Compétences recherchées"],
 ];
 
+function videoEmbedSrc(url: string): string | null {
+  if (!url) return null;
+  // YouTube
+  const yt = url.match(/(?:youtube\.com\/(?:watch\?v=|embed\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
+  if (yt) return `https://www.youtube.com/embed/${yt[1]}?autoplay=1&mute=1&loop=1&playlist=${yt[1]}&controls=0&rel=0`;
+  // Vimeo
+  const vm = url.match(/vimeo\.com\/(?:video\/)?(\d+)/);
+  if (vm) return `https://player.vimeo.com/video/${vm[1]}?autoplay=1&muted=1&loop=1&background=1`;
+  // Google Drive file
+  const gd = url.match(/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/);
+  if (gd) return `https://drive.google.com/file/d/${gd[1]}/preview`;
+  return null;
+}
+
+function isDirectVideo(url: string): boolean {
+  return /\.(mp4|webm|ogg)(\?|$)/i.test(url) || url.includes("drive.google.com/uc");
+}
+
 export function ProjectPage({ project }: { project: Project | null }) {
   if (!project) {
     return (
@@ -62,7 +80,26 @@ export function ProjectPage({ project }: { project: Project | null }) {
           <h1 className="mt-6 max-w-5xl text-xxl">{project.title}</h1>
           <p className="mt-8 max-w-2xl text-xl leading-relaxed text-gris">{project.description}</p>
           <div className={`mt-14 overflow-hidden bg-voile ${ratio}`}>
-            {project.image_url ? (
+            {content.video && (videoEmbedSrc(content.video) || isDirectVideo(content.video)) ? (
+              videoEmbedSrc(content.video) ? (
+                <iframe
+                  src={videoEmbedSrc(content.video)!}
+                  title={project.title}
+                  className="h-full w-full pointer-events-none"
+                  allow="autoplay; encrypted-media"
+                  allowFullScreen
+                />
+              ) : (
+                <video
+                  src={content.video}
+                  className="h-full w-full object-cover"
+                  autoPlay
+                  muted
+                  loop
+                  playsInline
+                />
+              )
+            ) : project.image_url ? (
               <img src={project.image_url} alt={project.title} className="h-full w-full object-cover" />
             ) : (
               <div className="grid h-full min-h-64 place-items-center px-8 text-center">
@@ -89,27 +126,10 @@ export function ProjectPage({ project }: { project: Project | null }) {
               );
             })}
           </div>
-          {content.video && (
-            <div className="mt-14">
-              {/youtube\.com|youtu\.be|vimeo\.com/i.test(content.video) ? (
-                <div className="ratio-wide overflow-hidden bg-voile">
-                  <iframe
-                    src={content.video
-                      .replace("watch?v=", "embed/")
-                      .replace("youtu.be/", "youtube.com/embed/")
-                      .replace("vimeo.com/", "player.vimeo.com/video/")}
-                    title={`Vidéo — ${project.title}`}
-                    className="h-full w-full"
-                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                    allowFullScreen
-                  />
-                </div>
-              ) : (
-                <a href={content.video} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 border-b border-noir pb-1 text-sm">
-                  Voir la vidéo <ExternalLink size={15} />
-                </a>
-              )}
-            </div>
+          {content.video && !(videoEmbedSrc(content.video) || isDirectVideo(content.video)) && (
+            <a href={content.video} target="_blank" rel="noreferrer" className="mt-6 inline-flex items-center gap-2 border-b border-noir pb-1 text-sm">
+              Voir la vidéo <ExternalLink size={15} />
+            </a>
           )}
           {content.link && (
             <a href={content.link} target="_blank" rel="noreferrer" className="mt-14 inline-flex items-center gap-2 border-b border-noir pb-1 text-sm">

@@ -19,8 +19,8 @@ export function SiteHeader({ tone = "light" }: { tone?: "light" | "dark" }) {
           <a className="kicker hover:opacity-60" href="/#explorations">
             Explorations
           </a>
-          <a className="kicker hover:opacity-60" href="/#journal">
-            Journal
+          <a className="kicker hover:opacity-60" href="/#proposer">
+            Proposer
           </a>
           <a className="kicker hover:opacity-60" href="/#participer">
             Participer
@@ -38,7 +38,7 @@ export function SiteHeader({ tone = "light" }: { tone?: "light" | "dark" }) {
           {[
             ["#manifeste", "Manifeste"],
             ["#explorations", "Explorations"],
-            ["#journal", "Journal"],
+            ["#proposer", "Proposer"],
             ["#participer", "Participer"],
           ].map(([href, label]) => (
             <a key={href} className="kicker" href={href} onClick={() => setOpen(false)}>
