@@ -1,0 +1,36 @@
+{
+  "url": "http://127.0.0.1:8080/",
+  "viewports": {
+    "desktop": {
+      "width": 1280,
+      "height": 800,
+      "status": 200,
+      "title": "AIME® — Recherche ouverte",
+      "hasCanvas": false,
+      "bodyTextLen": 3003,
+      "bodyTextHash": "0da0d4a6ab6a52897a858b8c5167334949f90f3f5b715dc1d86fb370a0d36e71",
+      "bodyTextPrefix": "AIME® MANIFESTE EXPLORATIONS JOURNAL PARTICIPER ATELIER AIME® / ",
+      "horizontalOverflow": false,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "screenshot": "/workspace/screenshots/app-builder-preview.png"
+    },
+    "mobile": {
+      "width": 390,
+      "height": 844,
+      "status": 200,
+      "title": "AIME® — Recherche ouverte",
+      "hasCanvas": false,
+      "bodyTextLen": 2916,
+      "bodyTextHash": "7c9a14c5f7e29f29f16ad896ebefab4079b11ae6ba31e434e4287f1efc5e2b18",
+      "bodyTextPrefix": "AIME® AIME® / 01—∞ UNE RECHERCHE OUVERTE, DEPUIS 2024 LE MONDE A",
+      "horizontalOverflow": false,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "screenshot": "/workspace/screenshots/app-builder-preview-mobile.png"
+    }
+  },
+  "brandWarnings": [],
+  "authWarnings": [],
+  "verdictFile": "/workspace/screenshots/app-builder-preview.json"
+}
