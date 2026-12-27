@@ -89,6 +89,28 @@ export function ProjectPage({ project }: { project: Project | null }) {
               );
             })}
           </div>
+          {content.video && (
+            <div className="mt-14">
+              {/youtube\.com|youtu\.be|vimeo\.com/i.test(content.video) ? (
+                <div className="ratio-wide overflow-hidden bg-voile">
+                  <iframe
+                    src={content.video
+                      .replace("watch?v=", "embed/")
+                      .replace("youtu.be/", "youtube.com/embed/")
+                      .replace("vimeo.com/", "player.vimeo.com/video/")}
+                    title={`Vidéo — ${project.title}`}
+                    className="h-full w-full"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                    allowFullScreen
+                  />
+                </div>
+              ) : (
+                <a href={content.video} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 border-b border-noir pb-1 text-sm">
+                  Voir la vidéo <ExternalLink size={15} />
+                </a>
+              )}
+            </div>
+          )}
           {content.link && (
             <a href={content.link} target="_blank" rel="noreferrer" className="mt-14 inline-flex items-center gap-2 border-b border-noir pb-1 text-sm">
               Explorer le prototype <ExternalLink size={15} />

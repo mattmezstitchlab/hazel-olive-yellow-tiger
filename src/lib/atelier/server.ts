@@ -58,6 +58,7 @@ function asContent(value: unknown): ProjectContent {
     next: text(source.next, 8000),
     skills: text(source.skills, 4000),
     link: cleanLink(text(source.link, 2000)),
+    video: cleanLink(text(source.video, 2000)),
     gallery,
   };
 }

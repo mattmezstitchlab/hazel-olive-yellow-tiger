@@ -6,6 +6,7 @@ export type ProjectContent = {
   next?: string;
   skills?: string;
   link?: string;
+  video?: string;
   gallery?: string[];
 };
 

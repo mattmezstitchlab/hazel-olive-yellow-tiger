@@ -346,27 +346,48 @@ export function AtelierStudio() {
                   }}
                   className={field}
                 >
-                  {TEXT_KEYS.map((key) => (
-                    <option key={key} value={key}>
-                      {key.replaceAll("_", " ")}
-                    </option>
-                  ))}
+                  {TEXT_KEYS.map((key) => {
+                    const labels: Record<string, string> = {
+                      manifesto_title: "Titre du manifeste",
+                      manifesto: "Texte du manifeste",
+                      manifesto_quote: "Citation",
+                      portrait_image: "Portrait du fondateur (sous le hero)",
+                      participation_title: "Titre participation",
+                      participation_intro: "Texte participation",
+                    };
+                    return (
+                      <option key={key} value={key}>
+                        {labels[key] ?? key.replaceAll("_", " ")}
+                      </option>
+                    );
+                  })}
                 </select>
               </label>
               <textarea value={textValue} onChange={(e) => setTextValue(e.target.value)} rows={14} className="mt-5 w-full border border-noir/15 bg-papier p-4 text-sm leading-relaxed outline-none focus:border-mint" />
               {textKey === "portrait_image" && (
-                <label className="mt-4 block kicker">
-                  Importer un portrait
-                  <input
-                    type="file"
-                    accept="image/*"
-                    className="mt-2 block text-sm normal-case tracking-normal"
-                    onChange={(e) => {
-                      const file = e.target.files?.[0];
-                      if (file) void onImage(file, setTextValue);
-                    }}
-                  />
-                </label>
+                <div className="mt-4">
+                  <label className="block kicker">
+                    Importer le portrait du fondateur
+                    <input
+                      type="file"
+                      accept="image/*"
+                      className="mt-2 block text-sm normal-case tracking-normal"
+                      onChange={(e) => {
+                        const file = e.target.files?.[0];
+                        if (file) void onImage(file, setTextValue);
+                      }}
+                    />
+                  </label>
+                  {textValue && (
+                    <div className="mt-4 flex items-center gap-4">
+                      <img src={textValue} alt="Aperçu portrait" className="h-24 w-20 object-cover" />
+                      <button type="button" className="text-sm underline" onClick={() => setTextValue("")}>
+                        Retirer le portrait
+                      </button>
+                    </div>
+                  )}
+                  <p className="mt-3 text-xs text-gris">Ce portrait apparaît sous le hero, dans la section Manifeste.</p>
+                </div>
               )}
               <button
                 type="button"
@@ -679,6 +700,16 @@ export function AtelierStudio() {
                 value={projectDraft.content.link ?? ""}
                 onChange={(e) => setProjectDraft({ ...projectDraft, content: { ...projectDraft.content, link: e.target.value } })}
                 className={field}
+                placeholder="https://"
+              />
+            </label>
+            <label className="mt-4 block kicker">
+              Lien vidéo https
+              <input
+                value={projectDraft.content.video ?? ""}
+                onChange={(e) => setProjectDraft({ ...projectDraft, content: { ...projectDraft.content, video: e.target.value } })}
+                className={field}
+                placeholder="https://youtube.com/... ou vimeo..."
               />
             </label>
             <div className="mt-6 flex flex-wrap gap-5 text-sm">
