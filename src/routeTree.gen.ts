@@ -10,8 +10,19 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AimeOsRouteImport } from './routes/aime-os'
+import { Route as ApplicationsRouteImport } from './routes/applications'
+import { Route as ArtothChar232queRouteImport } from './routes/artothèque'
+import { Route as AssistanceRouteImport } from './routes/assistance'
 import { Route as AtelierRouteImport } from './routes/atelier'
+import { Route as CompteRouteImport } from './routes/compte'
 import { Route as LoginRouteImport } from './routes/login'
+import { Route as ManifesteRouteImport } from './routes/manifeste'
+import { Route as MetiersRouteImport } from './routes/metiers'
+import { Route as RechercheRouteImport } from './routes/recherche'
+import { Route as TechnologiesRouteImport } from './routes/technologies'
+import { Route as MetiersSlugRouteImport } from './routes/metiers.$slug'
+import { Route as PageSlugRouteImport } from './routes/page.$slug'
 import { Route as ProjetSlugRouteImport } from './routes/projet.$slug'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
 
@@ -20,14 +31,69 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AimeOsRoute = AimeOsRouteImport.update({
+  id: '/aime-os',
+  path: '/aime-os',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApplicationsRoute = ApplicationsRouteImport.update({
+  id: '/applications',
+  path: '/applications',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ArtothChar232queRoute = ArtothChar232queRouteImport.update({
+  id: '/artothèque',
+  path: '/artothèque',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AssistanceRoute = AssistanceRouteImport.update({
+  id: '/assistance',
+  path: '/assistance',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AtelierRoute = AtelierRouteImport.update({
   id: '/atelier',
   path: '/atelier',
   getParentRoute: () => rootRouteImport,
 } as any)
+const CompteRoute = CompteRouteImport.update({
+  id: '/compte',
+  path: '/compte',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const LoginRoute = LoginRouteImport.update({
   id: '/login',
   path: '/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ManifesteRoute = ManifesteRouteImport.update({
+  id: '/manifeste',
+  path: '/manifeste',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MetiersRoute = MetiersRouteImport.update({
+  id: '/metiers',
+  path: '/metiers',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RechercheRoute = RechercheRouteImport.update({
+  id: '/recherche',
+  path: '/recherche',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TechnologiesRoute = TechnologiesRouteImport.update({
+  id: '/technologies',
+  path: '/technologies',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MetiersSlugRoute = MetiersSlugRouteImport.update({
+  id: '/$slug',
+  path: '/$slug',
+  getParentRoute: () => MetiersRoute,
+} as any)
+const PageSlugRoute = PageSlugRouteImport.update({
+  id: '/page/$slug',
+  path: '/page/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ProjetSlugRoute = ProjetSlugRouteImport.update({
@@ -43,38 +109,130 @@ const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/aime-os': typeof AimeOsRoute
+  '/applications': typeof ApplicationsRoute
+  '/artothèque': typeof ArtothChar232queRoute
+  '/assistance': typeof AssistanceRoute
   '/atelier': typeof AtelierRoute
+  '/compte': typeof CompteRoute
   '/login': typeof LoginRoute
+  '/manifeste': typeof ManifesteRoute
+  '/metiers': typeof MetiersRouteWithChildren
+  '/recherche': typeof RechercheRoute
+  '/technologies': typeof TechnologiesRoute
+  '/metiers/$slug': typeof MetiersSlugRoute
+  '/page/$slug': typeof PageSlugRoute
   '/projet/$slug': typeof ProjetSlugRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/aime-os': typeof AimeOsRoute
+  '/applications': typeof ApplicationsRoute
+  '/artothèque': typeof ArtothChar232queRoute
+  '/assistance': typeof AssistanceRoute
   '/atelier': typeof AtelierRoute
+  '/compte': typeof CompteRoute
   '/login': typeof LoginRoute
+  '/manifeste': typeof ManifesteRoute
+  '/metiers': typeof MetiersRouteWithChildren
+  '/recherche': typeof RechercheRoute
+  '/technologies': typeof TechnologiesRoute
+  '/metiers/$slug': typeof MetiersSlugRoute
+  '/page/$slug': typeof PageSlugRoute
   '/projet/$slug': typeof ProjetSlugRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/aime-os': typeof AimeOsRoute
+  '/applications': typeof ApplicationsRoute
+  '/artothèque': typeof ArtothChar232queRoute
+  '/assistance': typeof AssistanceRoute
   '/atelier': typeof AtelierRoute
+  '/compte': typeof CompteRoute
   '/login': typeof LoginRoute
+  '/manifeste': typeof ManifesteRoute
+  '/metiers': typeof MetiersRouteWithChildren
+  '/recherche': typeof RechercheRoute
+  '/technologies': typeof TechnologiesRoute
+  '/metiers/$slug': typeof MetiersSlugRoute
+  '/page/$slug': typeof PageSlugRoute
   '/projet/$slug': typeof ProjetSlugRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/atelier' | '/login' | '/projet/$slug' | '/api/auth/$'
+  fullPaths:
+    | '/'
+    | '/aime-os'
+    | '/applications'
+    | '/artothèque'
+    | '/assistance'
+    | '/atelier'
+    | '/compte'
+    | '/login'
+    | '/manifeste'
+    | '/metiers'
+    | '/recherche'
+    | '/technologies'
+    | '/metiers/$slug'
+    | '/page/$slug'
+    | '/projet/$slug'
+    | '/api/auth/$'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/atelier' | '/login' | '/projet/$slug' | '/api/auth/$'
-  id: '__root__' | '/' | '/atelier' | '/login' | '/projet/$slug' | '/api/auth/$'
+  to:
+    | '/'
+    | '/aime-os'
+    | '/applications'
+    | '/artothèque'
+    | '/assistance'
+    | '/atelier'
+    | '/compte'
+    | '/login'
+    | '/manifeste'
+    | '/metiers'
+    | '/recherche'
+    | '/technologies'
+    | '/metiers/$slug'
+    | '/page/$slug'
+    | '/projet/$slug'
+    | '/api/auth/$'
+  id:
+    | '__root__'
+    | '/'
+    | '/aime-os'
+    | '/applications'
+    | '/artothèque'
+    | '/assistance'
+    | '/atelier'
+    | '/compte'
+    | '/login'
+    | '/manifeste'
+    | '/metiers'
+    | '/recherche'
+    | '/technologies'
+    | '/metiers/$slug'
+    | '/page/$slug'
+    | '/projet/$slug'
+    | '/api/auth/$'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AimeOsRoute: typeof AimeOsRoute
+  ApplicationsRoute: typeof ApplicationsRoute
+  ArtothChar232queRoute: typeof ArtothChar232queRoute
+  AssistanceRoute: typeof AssistanceRoute
   AtelierRoute: typeof AtelierRoute
+  CompteRoute: typeof CompteRoute
   LoginRoute: typeof LoginRoute
+  ManifesteRoute: typeof ManifesteRoute
+  MetiersRoute: typeof MetiersRouteWithChildren
+  RechercheRoute: typeof RechercheRoute
+  TechnologiesRoute: typeof TechnologiesRoute
+  PageSlugRoute: typeof PageSlugRoute
   ProjetSlugRoute: typeof ProjetSlugRoute
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
 }
@@ -88,6 +246,34 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/aime-os': {
+      id: '/aime-os'
+      path: '/aime-os'
+      fullPath: '/aime-os'
+      preLoaderRoute: typeof AimeOsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/applications': {
+      id: '/applications'
+      path: '/applications'
+      fullPath: '/applications'
+      preLoaderRoute: typeof ApplicationsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/artothèque': {
+      id: '/artothèque'
+      path: '/artothèque'
+      fullPath: '/artothèque'
+      preLoaderRoute: typeof ArtothChar232queRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/assistance': {
+      id: '/assistance'
+      path: '/assistance'
+      fullPath: '/assistance'
+      preLoaderRoute: typeof AssistanceRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/atelier': {
       id: '/atelier'
       path: '/atelier'
@@ -95,11 +281,60 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AtelierRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/compte': {
+      id: '/compte'
+      path: '/compte'
+      fullPath: '/compte'
+      preLoaderRoute: typeof CompteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/login': {
       id: '/login'
       path: '/login'
       fullPath: '/login'
       preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/manifeste': {
+      id: '/manifeste'
+      path: '/manifeste'
+      fullPath: '/manifeste'
+      preLoaderRoute: typeof ManifesteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/metiers': {
+      id: '/metiers'
+      path: '/metiers'
+      fullPath: '/metiers'
+      preLoaderRoute: typeof MetiersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/recherche': {
+      id: '/recherche'
+      path: '/recherche'
+      fullPath: '/recherche'
+      preLoaderRoute: typeof RechercheRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/technologies': {
+      id: '/technologies'
+      path: '/technologies'
+      fullPath: '/technologies'
+      preLoaderRoute: typeof TechnologiesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/metiers/$slug': {
+      id: '/metiers/$slug'
+      path: '/$slug'
+      fullPath: '/metiers/$slug'
+      preLoaderRoute: typeof MetiersSlugRouteImport
+      parentRoute: typeof MetiersRoute
+    }
+    '/page/$slug': {
+      id: '/page/$slug'
+      path: '/page/$slug'
+      fullPath: '/page/$slug'
+      preLoaderRoute: typeof PageSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/projet/$slug': {
@@ -119,10 +354,31 @@ declare module '@tanstack/react-router' {
   }
 }
 
+interface MetiersRouteChildren {
+  MetiersSlugRoute: typeof MetiersSlugRoute
+}
+
+const MetiersRouteChildren: MetiersRouteChildren = {
+  MetiersSlugRoute: MetiersSlugRoute,
+}
+
+const MetiersRouteWithChildren =
+  MetiersRoute._addFileChildren(MetiersRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AimeOsRoute: AimeOsRoute,
+  ApplicationsRoute: ApplicationsRoute,
+  ArtothChar232queRoute: ArtothChar232queRoute,
+  AssistanceRoute: AssistanceRoute,
   AtelierRoute: AtelierRoute,
+  CompteRoute: CompteRoute,
   LoginRoute: LoginRoute,
+  ManifesteRoute: ManifesteRoute,
+  MetiersRoute: MetiersRouteWithChildren,
+  RechercheRoute: RechercheRoute,
+  TechnologiesRoute: TechnologiesRoute,
+  PageSlugRoute: PageSlugRoute,
   ProjetSlugRoute: ProjetSlugRoute,
   ApiAuthSplatRoute: ApiAuthSplatRoute,
 }

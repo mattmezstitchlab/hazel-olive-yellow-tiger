@@ -1,6 +1,7 @@
 import { createRootRoute, HeadContent, Outlet, Scripts } from "@tanstack/react-router";
 import { AuthProvider } from "@/lib/auth/provider";
 import { PreviewHostBridge } from "@/components/preview-host-bridge";
+import { PrismGate } from "@/components/aime/prism-gate";
 import appCss from "../styles.css?url";
 
 const APP_NAME = "AIME® — Recherche ouverte";
@@ -41,6 +42,7 @@ export const Route = createRootRoute({
         <AuthProvider>
           <Outlet />
         </AuthProvider>
+        <PrismGate />
         <Scripts />
       </body>
     </html>
