@@ -9,7 +9,19 @@ import {
   type ContentKey,
 } from "./constants";
 import { ownerMiddleware } from "./guard";
-import type { AtelierBundle, Contribution, JournalEntry, Project, ProjectContent, PublicSite } from "./types";
+import type {
+  AtelierBundle,
+  Contribution,
+  JournalEntry,
+  NavLink,
+  Page,
+  PageBlock,
+  Project,
+  ProjectContent,
+  PublicSite,
+  Section,
+  Technology,
+} from "./types";
 
 const KEY_SET = new Set<string>(CONTENT_KEYS);
 const CATEGORY_SET = new Set<string>(CATEGORIES);
@@ -62,6 +74,18 @@ function asContent(value: unknown): ProjectContent {
     gallery,
     submitted_by: text(source.submitted_by, 120),
     submitted_email: text(source.submitted_email, 180),
+    vision: text(source.vision, 8000),
+    problématique: text(source.problématique, 8000),
+    fonctionnalités: text(source.fonctionnalités, 8000),
+    technologies: text(source.technologies, 8000),
+    évolution: text(source.évolution, 8000),
+    historique: text(source.historique, 8000),
+    estimation: text(source.estimation, 8000),
+    objectif: text(source.objectif, 8000),
+    faq: text(source.faq, 8000),
+    comparaison: text(source.comparaison, 8000),
+    modalité: text(source.modalité, 120),
+    entrée: text(source.entrée, 80),
   };
 }
 
@@ -163,6 +187,161 @@ async function readJournal(publishedOnly: boolean): Promise<JournalEntry[]> {
   return rows.map(journalFrom);
 }
 
+// — Technologies AIME (§7) —
+type TechnologyRow = {
+  id: number;
+  slug: string;
+  name: string;
+  tagline: string;
+  category: string;
+  color: string;
+  principle: string;
+  utility: string;
+  mechanism: string;
+  applications: unknown;
+  limits: string;
+  demo: string;
+  development_state: string;
+  sort_order: number;
+  published: boolean;
+};
+
+function technologyFrom(row: TechnologyRow): Technology {
+  return {
+    id: Number(row.id),
+    slug: row.slug,
+    name: row.name,
+    tagline: row.tagline ?? "",
+    category: row.category ?? "Moteur",
+    color: row.color ?? "#61E9C8",
+    principle: row.principle ?? "",
+    utility: row.utility ?? "",
+    mechanism: row.mechanism ?? "",
+    applications: Array.isArray(row.applications)
+      ? row.applications.map((item) => text(item, 180)).filter(Boolean)
+      : [],
+    limits: row.limits ?? "",
+    demo: row.demo ?? "",
+    development_state: row.development_state ?? "Recherche",
+    sort_order: Number(row.sort_order),
+    published: Boolean(row.published),
+  };
+}
+
+async function readTechnologies(publishedOnly: boolean): Promise<Technology[]> {
+  const sql = await getSql();
+  const rows = publishedOnly
+    ? await sql<TechnologyRow>`select * from technologies where published = true order by sort_order asc, id asc`
+    : await sql<TechnologyRow>`select * from technologies order by sort_order asc, id asc`;
+  return rows.map(technologyFrom);
+}
+
+// — Navigation (§3) —
+type NavRow = {
+  id: number;
+  label: string;
+  href: string;
+  group_name: string;
+  mega_key: string | null;
+  kind: string;
+  external: boolean;
+  enabled: boolean;
+  sort_order: number;
+};
+
+function navFrom(row: NavRow): NavLink {
+  return {
+    id: Number(row.id),
+    label: row.label,
+    href: row.href,
+    group_name: row.group_name ?? "Principal",
+    mega_key: row.mega_key ?? null,
+    kind: row.kind ?? "link",
+    external: Boolean(row.external),
+    enabled: Boolean(row.enabled),
+    sort_order: Number(row.sort_order),
+  };
+}
+
+async function readNav(publishedOnly: boolean): Promise<NavLink[]> {
+  const sql = await getSql();
+  const rows = publishedOnly
+    ? await sql<NavRow>`select * from nav_links where enabled = true order by sort_order asc, id asc`
+    : await sql<NavRow>`select * from nav_links order by sort_order asc, id asc`;
+  return rows.map(navFrom);
+}
+
+// — Homepage sections (§4) —
+type SectionRow = {
+  id: number;
+  key: string;
+  title: string;
+  enabled: boolean;
+  sort_order: number;
+};
+
+function sectionFrom(row: SectionRow): Section {
+  return {
+    id: Number(row.id),
+    key: row.key,
+    title: row.title ?? "",
+    enabled: Boolean(row.enabled),
+    sort_order: Number(row.sort_order),
+  };
+}
+
+async function readSections(publishedOnly: boolean): Promise<Section[]> {
+  const sql = await getSql();
+  const rows = publishedOnly
+    ? await sql<SectionRow>`select * from sections where enabled = true order by sort_order asc, id asc`
+    : await sql<SectionRow>`select * from sections order by sort_order asc, id asc`;
+  return rows.map(sectionFrom);
+}
+
+// — Admin-managed pages (§6) —
+type PageRow = {
+  id: number;
+  slug: string;
+  title: string;
+  subtitle: string;
+  layout: string;
+  blocks: unknown;
+  published: boolean;
+  sort_order: number;
+};
+
+function pageFrom(row: PageRow): Page {
+  let blocks: PageBlock[] = [];
+  if (typeof row.blocks === "string") {
+    try {
+      const parsed = JSON.parse(row.blocks);
+      if (Array.isArray(parsed)) blocks = parsed.slice(0, 80) as PageBlock[];
+    } catch {
+      blocks = [];
+    }
+  } else if (Array.isArray(row.blocks)) {
+    blocks = row.blocks.slice(0, 80) as PageBlock[];
+  }
+  return {
+    id: Number(row.id),
+    slug: row.slug,
+    title: row.title,
+    subtitle: row.subtitle ?? "",
+    layout: row.layout ?? "standard",
+    blocks,
+    published: Boolean(row.published),
+    sort_order: Number(row.sort_order),
+  };
+}
+
+async function readPages(publishedOnly: boolean): Promise<Page[]> {
+  const sql = await getSql();
+  const rows = publishedOnly
+    ? await sql<PageRow>`select * from pages where published = true order by sort_order asc, id asc`
+    : await sql<PageRow>`select * from pages order by sort_order asc, id asc`;
+  return rows.map(pageFrom);
+}
+
 async function uniqueSlug(base: string, ignoreId?: number): Promise<string> {
   const sql = await getSql();
   let slug = slugify(base);
@@ -176,8 +355,15 @@ async function uniqueSlug(base: string, ignoreId?: number): Promise<string> {
 }
 
 export const getPublicSite = createServerFn({ method: "GET" }).handler(async (): Promise<PublicSite> => {
-  const [projects, journal, content] = await Promise.all([readProjects(true), readJournal(true), readContent()]);
-  return { projects, journal, content };
+  const [projects, journal, content, technologies, nav, sections] = await Promise.all([
+    readProjects(true),
+    readJournal(true),
+    readContent(),
+    readTechnologies(true),
+    readNav(true),
+    readSections(true),
+  ]);
+  return { projects, journal, content, technologies, nav, sections };
 });
 
 export const getProjectBySlug = createServerFn({ method: "GET" })
@@ -192,7 +378,7 @@ export const getAtelierBundle = createServerFn({ method: "GET" })
   .middleware([ownerMiddleware])
   .handler(async (): Promise<AtelierBundle> => {
     const sql = await getSql();
-    const [projects, journal, content, contributionRows] = await Promise.all([
+    const [projects, journal, content, contributionRows, technologies, nav, sections, pages] = await Promise.all([
       readProjects(false),
       readJournal(false),
       readContent(),
@@ -206,6 +392,10 @@ export const getAtelierBundle = createServerFn({ method: "GET" })
         read: boolean;
         created_at: unknown;
       }>`select id, name, email, skill, project, message, read, created_at from contributions order by created_at desc, id desc`,
+      readTechnologies(false),
+      readNav(false),
+      readSections(false),
+      readPages(false),
     ]);
     const contributions: Contribution[] = contributionRows.map((row) => ({
       id: Number(row.id),
@@ -217,7 +407,7 @@ export const getAtelierBundle = createServerFn({ method: "GET" })
       read: Boolean(row.read),
       created_at: iso(row.created_at),
     }));
-    return { projects, journal, content, contributions };
+    return { projects, journal, content, contributions, technologies, nav, sections, pages };
   });
 
 export const saveContents = createServerFn({ method: "POST" })
@@ -465,6 +655,10 @@ type ImportPayload = {
   projects?: unknown[];
   journal?: unknown[];
   site_content?: unknown[];
+  technologies?: unknown[];
+  nav_links?: unknown[];
+  sections?: unknown[];
+  pages?: unknown[];
 };
 
 export const importArchive = createServerFn({ method: "POST" })
@@ -475,7 +669,7 @@ export const importArchive = createServerFn({ method: "POST" })
   })
   .handler(async ({ data }) => {
     const sql = await getSql();
-    const imported = { projects: 0, journal: 0, site_content: 0 };
+    const imported = { projects: 0, journal: 0, site_content: 0, technologies: 0, nav: 0, sections: 0, pages: 0 };
     if (Array.isArray(data.site_content)) {
       for (const row of data.site_content) {
         const item = row as { key?: string; value?: string };
@@ -558,17 +752,422 @@ export const importArchive = createServerFn({ method: "POST" })
         imported.journal += 1;
       }
     }
+    if (Array.isArray(data.technologies)) {
+      for (const row of data.technologies.slice(0, 100)) {
+        const item = row as TechnologyInput;
+        const name = text(item?.name, 120).trim();
+        if (!name) continue;
+        const wanted = slugify(text(item.slug, 80) || name);
+        const existing = await sql<{ id: number }>`select id from technologies where slug = ${wanted} limit 1`;
+        const fields = {
+          name,
+          tagline: text(item.tagline, 300),
+          category: text(item.category, 80) || "Moteur",
+          color: cleanColor(text(item.color, 12)),
+          principle: text(item.principle, 8000),
+          utility: text(item.utility, 8000),
+          mechanism: text(item.mechanism, 8000),
+          applications: Array.isArray(item.applications)
+            ? item.applications.map((a) => text(a, 180)).filter(Boolean).slice(0, 24)
+            : [],
+          limits: text(item.limits, 8000),
+          demo: cleanLink(text(item.demo, 2000)),
+          development_state: text(item.development_state, 40) || "Recherche",
+          published: Boolean(item.published),
+        };
+        if (existing[0]) {
+          await sql`
+            update technologies set name = ${fields.name}, tagline = ${fields.tagline}, category = ${fields.category},
+              color = ${fields.color}, principle = ${fields.principle}, utility = ${fields.utility},
+              mechanism = ${fields.mechanism}, applications = ${JSON.stringify(fields.applications)}::jsonb,
+              limits = ${fields.limits}, demo = ${fields.demo}, development_state = ${fields.development_state},
+              published = ${fields.published}
+            where id = ${existing[0].id}
+          `;
+        } else {
+          const orderRows = await sql<{ next: number }>`select coalesce(max(sort_order), 0) + 1 as next from technologies`;
+          await sql`
+            insert into technologies (slug, name, tagline, category, color, principle, utility, mechanism, applications, limits, demo, development_state, sort_order, published)
+            values (${wanted}, ${fields.name}, ${fields.tagline}, ${fields.category}, ${fields.color}, ${fields.principle}, ${fields.utility}, ${fields.mechanism}, ${JSON.stringify(fields.applications)}::jsonb, ${fields.limits}, ${fields.demo}, ${fields.development_state}, ${Number(orderRows[0]?.next ?? 1)}, ${fields.published})
+          `;
+        }
+        imported.technologies += 1;
+      }
+    }
+    if (Array.isArray(data.nav_links)) {
+      for (const row of data.nav_links.slice(0, 100)) {
+        const item = row as NavInput;
+        const label = text(item?.label, 120).trim();
+        const href = text(item?.href, 200).trim();
+        if (!label || !href) continue;
+        await sql`
+          insert into nav_links (label, href, group_name, mega_key, kind, external, enabled, sort_order)
+          values (${label}, ${href}, ${text(item.group_name, 80) || "Principal"}, ${text(item.mega_key, 80) || null}, ${text(item.kind, 40) || "link"}, ${Boolean(item.external)}, ${item.enabled !== false}, ${Number(item.sort_order ?? 0)})
+          on conflict do nothing
+        `;
+        imported.nav += 1;
+      }
+    }
+    if (Array.isArray(data.sections)) {
+      for (const row of data.sections.slice(0, 40)) {
+        const item = row as { key?: string; title?: string; enabled?: boolean; sort_order?: number };
+        const key = text(item?.key, 80);
+        if (!key) continue;
+        await sql`
+          insert into sections (key, title, enabled, sort_order)
+          values (${key}, ${text(item.title, 200)}, ${item.enabled !== false}, ${Number(item.sort_order ?? 0)})
+          on conflict (key) do update set title = excluded.title, enabled = excluded.enabled, sort_order = excluded.sort_order
+        `;
+        imported.sections += 1;
+      }
+    }
+    if (Array.isArray(data.pages)) {
+      for (const row of data.pages.slice(0, 100)) {
+        const item = row as { id?: number; slug?: string; title?: string; subtitle?: string; layout?: string; blocks?: unknown; published?: boolean };
+        const title = text(item?.title, 200).trim();
+        if (!title) continue;
+        const wanted = slugify(text(item.slug, 80) || title);
+        const existing = await sql<{ id: number }>`select id from pages where slug = ${wanted} limit 1`;
+        const fields = {
+          title,
+          subtitle: text(item.subtitle, 8000),
+          layout: text(item.layout, 40) || "standard",
+          blocks: cleanBlocks(item.blocks),
+          published: Boolean(item.published),
+        };
+        if (existing[0]) {
+          await sql`
+            update pages set title = ${fields.title}, subtitle = ${fields.subtitle}, layout = ${fields.layout},
+              blocks = ${JSON.stringify(fields.blocks)}::jsonb, published = ${fields.published}, updated_at = now()
+            where id = ${existing[0].id}
+          `;
+        } else {
+          const orderRows = await sql<{ next: number }>`select coalesce(max(sort_order), 0) + 1 as next from pages`;
+          await sql`
+            insert into pages (slug, title, subtitle, layout, blocks, published, sort_order)
+            values (${wanted}, ${fields.title}, ${fields.subtitle}, ${fields.layout}, ${JSON.stringify(fields.blocks)}::jsonb, ${fields.published}, ${Number(orderRows[0]?.next ?? 1)})
+          `;
+        }
+        imported.pages += 1;
+      }
+    }
     return { ok: true as const, imported };
   });
 
 export const exportArchive = createServerFn({ method: "GET" })
   .middleware([ownerMiddleware])
   .handler(async () => {
-    const [projects, journal, content] = await Promise.all([readProjects(false), readJournal(false), readContent()]);
+    const [projects, journal, content, technologies, nav, sections, pages] = await Promise.all([
+      readProjects(false),
+      readJournal(false),
+      readContent(),
+      readTechnologies(false),
+      readNav(false),
+      readSections(false),
+      readPages(false),
+    ]);
     return {
       projects,
       journal,
       site_content: Object.entries(content).map(([key, value]) => ({ key, value })),
+      technologies,
+      nav_links: nav,
+      sections,
+      pages,
       exported_at: new Date().toISOString(),
     };
+  });
+
+// ── Technologies AIME (§7) ─────────────────────────────────────────────────
+type TechnologyInput = {
+  id?: number;
+  slug?: string;
+  name?: string;
+  tagline?: string;
+  category?: string;
+  color?: string;
+  principle?: string;
+  utility?: string;
+  mechanism?: string;
+  applications?: string[];
+  limits?: string;
+  demo?: string;
+  development_state?: string;
+  published?: boolean;
+};
+
+function cleanColor(value: string): string {
+  const v = value.trim();
+  return /^#[0-9a-f]{6}$/i.test(v) ? v : "#61E9C8";
+}
+
+export const saveTechnology = createServerFn({ method: "POST" })
+  .middleware([ownerMiddleware])
+  .validator((input: TechnologyInput) => input ?? {})
+  .handler(async ({ data }) => {
+    const name = text(data.name, 120).trim();
+    if (!name) throw new Error("Le nom est requis.");
+    const slug = slugify(text(data.slug, 80) || name);
+    const sql = await getSql();
+    const id = Number(data.id);
+    const fields = {
+      name,
+      tagline: text(data.tagline, 300),
+      category: text(data.category, 80) || "Moteur",
+      color: cleanColor(text(data.color, 12)),
+      principle: text(data.principle, 8000),
+      utility: text(data.utility, 8000),
+      mechanism: text(data.mechanism, 8000),
+      applications: Array.isArray(data.applications)
+        ? data.applications.map((a) => text(a, 180)).filter(Boolean).slice(0, 24)
+        : [],
+      limits: text(data.limits, 8000),
+      demo: cleanLink(text(data.demo, 2000)),
+      development_state: text(data.development_state, 40) || "Recherche",
+      published: Boolean(data.published),
+    };
+    if (Number.isInteger(id) && id > 0) {
+      const rows = await sql<TechnologyRow>`
+        update technologies set
+          slug = ${slug}, name = ${name}, tagline = ${fields.tagline}, category = ${fields.category},
+          color = ${fields.color}, principle = ${fields.principle}, utility = ${fields.utility},
+          mechanism = ${fields.mechanism}, applications = ${JSON.stringify(fields.applications)}::jsonb,
+          limits = ${fields.limits}, demo = ${fields.demo}, development_state = ${fields.development_state},
+          published = ${fields.published}
+        where id = ${id}
+        returning *
+      `;
+      if (!rows[0]) throw new Error("Technologie introuvable.");
+      return technologyFrom(rows[0]);
+    }
+    const orderRows = await sql<{ next: number }>`select coalesce(max(sort_order), 0) + 1 as next from technologies`;
+    const rows = await sql<TechnologyRow>`
+      insert into technologies (slug, name, tagline, category, color, principle, utility, mechanism, applications, limits, demo, development_state, sort_order, published)
+      values (${slug}, ${name}, ${fields.tagline}, ${fields.category}, ${fields.color}, ${fields.principle}, ${fields.utility}, ${fields.mechanism}, ${JSON.stringify(fields.applications)}::jsonb, ${fields.limits}, ${fields.demo}, ${fields.development_state}, ${Number(orderRows[0]?.next ?? 1)}, ${fields.published})
+      returning *
+    `;
+    return technologyFrom(rows[0]);
+  });
+
+export const deleteTechnology = createServerFn({ method: "POST" })
+  .middleware([ownerMiddleware])
+  .validator((id: number) => {
+    const n = Number(id);
+    if (!Number.isInteger(n) || n <= 0) throw new Error("Identifiant invalide.");
+    return n;
+  })
+  .handler(async ({ data: id }) => {
+    const sql = await getSql();
+    await sql`delete from technologies where id = ${id}`;
+    return { ok: true as const };
+  });
+
+export const reorderTechnologies = createServerFn({ method: "POST" })
+  .middleware([ownerMiddleware])
+  .validator((ids: number[]) => {
+    if (!Array.isArray(ids) || ids.length > 200) throw new Error("Ordre invalide.");
+    return ids.map((id) => Number(id)).filter((id) => Number.isInteger(id) && id > 0);
+  })
+  .handler(async ({ data: ids }) => {
+    const sql = await getSql();
+    for (let i = 0; i < ids.length; i += 1) await sql`update technologies set sort_order = ${i + 1} where id = ${ids[i]}`;
+    return { ok: true as const };
+  });
+
+// ── Navigation (§3) ─────────────────────────────────────────────────────────
+type NavInput = {
+  id?: number;
+  label?: string;
+  href?: string;
+  group_name?: string;
+  mega_key?: string | null;
+  kind?: string;
+  external?: boolean;
+  enabled?: boolean;
+  sort_order?: number;
+};
+
+export const saveNavLink = createServerFn({ method: "POST" })
+  .middleware([ownerMiddleware])
+  .validator((input: NavInput) => input ?? {})
+  .handler(async ({ data }) => {
+    const label = text(data.label, 120).trim();
+    const href = text(data.href, 200).trim();
+    if (!label || !href) throw new Error("Libellé et destination sont requis.");
+    const sql = await getSql();
+    const id = Number(data.id);
+    const fields = {
+      label,
+      href,
+      group_name: text(data.group_name, 80) || "Principal",
+      mega_key: text(data.mega_key, 80) || null,
+      kind: text(data.kind, 40) || "link",
+      external: Boolean(data.external),
+      enabled: data.enabled === false ? false : true,
+    };
+    if (Number.isInteger(id) && id > 0) {
+      const rows = await sql<NavRow>`
+        update nav_links set label = ${fields.label}, href = ${fields.href}, group_name = ${fields.group_name},
+          mega_key = ${fields.mega_key}, kind = ${fields.kind}, external = ${fields.external}, enabled = ${fields.enabled}
+        where id = ${id} returning *
+      `;
+      if (!rows[0]) throw new Error("Lien introuvable.");
+      return navFrom(rows[0]);
+    }
+    const orderRows = await sql<{ next: number }>`select coalesce(max(sort_order), 0) + 1 as next from nav_links`;
+    const rows = await sql<NavRow>`
+      insert into nav_links (label, href, group_name, mega_key, kind, external, enabled, sort_order)
+      values (${fields.label}, ${fields.href}, ${fields.group_name}, ${fields.mega_key}, ${fields.kind}, ${fields.external}, ${fields.enabled}, ${Number(orderRows[0]?.next ?? 1)})
+      returning *
+    `;
+    return navFrom(rows[0]);
+  });
+
+export const deleteNavLink = createServerFn({ method: "POST" })
+  .middleware([ownerMiddleware])
+  .validator((id: number) => {
+    const n = Number(id);
+    if (!Number.isInteger(n) || n <= 0) throw new Error("Identifiant invalide.");
+    return n;
+  })
+  .handler(async ({ data: id }) => {
+    const sql = await getSql();
+    await sql`delete from nav_links where id = ${id}`;
+    return { ok: true as const };
+  });
+
+export const reorderNavLinks = createServerFn({ method: "POST" })
+  .middleware([ownerMiddleware])
+  .validator((ids: number[]) => {
+    if (!Array.isArray(ids) || ids.length > 200) throw new Error("Ordre invalide.");
+    return ids.map((id) => Number(id)).filter((id) => Number.isInteger(id) && id > 0);
+  })
+  .handler(async ({ data: ids }) => {
+    const sql = await getSql();
+    for (let i = 0; i < ids.length; i += 1) await sql`update nav_links set sort_order = ${i + 1} where id = ${ids[i]}`;
+    return { ok: true as const };
+  });
+
+// ── Homepage sections (§4) ─────────────────────────────────────────────────
+export const setSectionEnabled = createServerFn({ method: "POST" })
+  .middleware([ownerMiddleware])
+  .validator((input: { key?: string; enabled?: boolean }) => ({
+    key: text(input?.key, 80),
+    enabled: Boolean(input?.enabled),
+  }))
+  .handler(async ({ data }) => {
+    if (!data.key) throw new Error("Section invalide.");
+    const sql = await getSql();
+    await sql`update sections set enabled = ${data.enabled} where key = ${data.key}`;
+    return { ok: true as const };
+  });
+
+export const reorderSections = createServerFn({ method: "POST" })
+  .middleware([ownerMiddleware])
+  .validator((keys: string[]) => {
+    if (!Array.isArray(keys) || keys.length > 40) throw new Error("Ordre invalide.");
+    return keys.map((key) => text(key, 80)).filter(Boolean);
+  })
+  .handler(async ({ data: keys }) => {
+    const sql = await getSql();
+    for (let i = 0; i < keys.length; i += 1) await sql`update sections set sort_order = ${i + 1} where key = ${keys[i]}`;
+    return { ok: true as const };
+  });
+
+// ── Admin-managed pages (§6) ──────────────────────────────────────────────
+export const getPageBySlug = createServerFn({ method: "GET" })
+  .validator((slug: string) => text(slug, 80))
+  .handler(async ({ data: slug }): Promise<Page | null> => {
+    const sql = await getSql();
+    const rows = await sql<PageRow>`select * from pages where slug = ${slug} and published = true limit 1`;
+    return rows[0] ? pageFrom(rows[0]) : null;
+  });
+
+function cleanBlocks(value: unknown): PageBlock[] {
+  if (!Array.isArray(value)) return [];
+  return value
+    .filter((block): block is Record<string, unknown> => Boolean(block) && typeof block === "object")
+    .slice(0, 80)
+    .map((block) => {
+      const items = Array.isArray(block.items) ? block.items.map((i) => text(i, 2000)).filter(Boolean).slice(0, 24) : undefined;
+      return {
+        type: text(block.type, 40) || "text",
+        title: text(block.title, 200) || undefined,
+        body: text(block.body, 8000) || undefined,
+        image: cleanMediaOptional(text(block.image, 2_000_000)) || undefined,
+        video: cleanLink(text(block.video, 2000)) || undefined,
+        items,
+        link: cleanLink(text(block.link, 2000)) || undefined,
+      };
+    })
+    .filter((block) => block.type);
+}
+
+function cleanMediaOptional(value: string): string {
+  const v = value.trim();
+  if (!v) return "";
+  if (/^data:image\/(jpeg|jpg|png|webp);base64,[a-z0-9+/=\s]+$/i.test(v)) return v.replace(/\s/g, "");
+  if (/^https:\/\/[^\s]+$/i.test(v) && v.length < 2000) return v;
+  return "";
+}
+
+export const savePage = createServerFn({ method: "POST" })
+  .middleware([ownerMiddleware])
+  .validator((input: { id?: number; slug?: string; title?: string; subtitle?: string; layout?: string; blocks?: unknown[]; published?: boolean }) => input ?? {})
+  .handler(async ({ data }) => {
+    const title = text(data.title, 200).trim();
+    const slug = slugify(text(data.slug, 80) || title);
+    if (!title) throw new Error("Le titre est requis.");
+    const sql = await getSql();
+    const id = Number(data.id);
+    const fields = {
+      slug,
+      title,
+      subtitle: text(data.subtitle, 8000),
+      layout: text(data.layout, 40) || "standard",
+      blocks: cleanBlocks(data.blocks),
+      published: Boolean(data.published),
+    };
+    if (Number.isInteger(id) && id > 0) {
+      const rows = await sql<PageRow>`
+        update pages set slug = ${fields.slug}, title = ${fields.title}, subtitle = ${fields.subtitle},
+          layout = ${fields.layout}, blocks = ${JSON.stringify(fields.blocks)}::jsonb, published = ${fields.published},
+          updated_at = now()
+        where id = ${id} returning *
+      `;
+      if (!rows[0]) throw new Error("Page introuvable.");
+      return pageFrom(rows[0]);
+    }
+    const orderRows = await sql<{ next: number }>`select coalesce(max(sort_order), 0) + 1 as next from pages`;
+    const rows = await sql<PageRow>`
+      insert into pages (slug, title, subtitle, layout, blocks, published, sort_order)
+      values (${fields.slug}, ${fields.title}, ${fields.subtitle}, ${fields.layout}, ${JSON.stringify(fields.blocks)}::jsonb, ${fields.published}, ${Number(orderRows[0]?.next ?? 1)})
+      returning *
+    `;
+    return pageFrom(rows[0]);
+  });
+
+export const deletePage = createServerFn({ method: "POST" })
+  .middleware([ownerMiddleware])
+  .validator((id: number) => {
+    const n = Number(id);
+    if (!Number.isInteger(n) || n <= 0) throw new Error("Identifiant invalide.");
+    return n;
+  })
+  .handler(async ({ data: id }) => {
+    const sql = await getSql();
+    await sql`delete from pages where id = ${id}`;
+    return { ok: true as const };
+  });
+
+export const reorderPages = createServerFn({ method: "POST" })
+  .middleware([ownerMiddleware])
+  .validator((ids: number[]) => {
+    if (!Array.isArray(ids) || ids.length > 200) throw new Error("Ordre invalide.");
+    return ids.map((id) => Number(id)).filter((id) => Number.isInteger(id) && id > 0);
+  })
+  .handler(async ({ data: ids }) => {
+    const sql = await getSql();
+    for (let i = 0; i < ids.length; i += 1) await sql`update pages set sort_order = ${i + 1} where id = ${ids[i]}`;
+    return { ok: true as const };
   });

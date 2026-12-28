@@ -150,6 +150,11 @@ export default defineConfig(({ command, isPreview }) => ({
     host: "0.0.0.0",
     port: 8080,
     strictPort: true,
+    // Base allow-list. The live preview host (*.e2b.app) is added at runtime
+    // via the __VITE_ADDITIONAL_SERVER_ALLOWED_HOSTS env var (see `dev` and
+    // `startup.sh`) — Vite only merges that var when `allowedHosts` is an array.
+    // localhost/127.0.0.1 remain allowed by default.
+    allowedHosts: [],
   },
   preview: {
     host: "127.0.0.1",
