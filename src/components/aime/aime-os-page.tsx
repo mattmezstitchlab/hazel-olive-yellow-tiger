@@ -131,9 +131,23 @@ export function AimeOsPage() {
             <p className="max-w-xl text-sm leading-relaxed text-gris">
               AIME OS et ce site restent indépendants. Aucune synchronisation automatique des contenus : l’administrateur choisit manuellement les créations et fonctionnalités à présenter, avec un champ URL configurable dans chaque fiche.
             </p>
-            <Link to="/artothèque" className="press inline-flex h-11 items-center gap-2 border border-noir/30 px-5 kicker">
-              Voir l’artothèque <ArrowUpRight size={14} />
-            </Link>
+            <div className="flex flex-wrap items-center gap-3">
+              <button
+                type="button"
+                onClick={() => {
+                  const el = document.getElementById("prism-cta");
+                  if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
+                  // Déclenche le + universel si PrismGate est en scope.
+                  window.dispatchEvent(new CustomEvent("aime:open-prism"));
+                }}
+                className="press inline-flex h-11 items-center gap-2 bg-noir px-5 kicker text-ivoire"
+              >
+                Je veux ce bureau <ArrowUpRight size={14} />
+              </button>
+              <Link to="/artothèque" className="press inline-flex h-11 items-center gap-2 border border-noir/30 px-5 kicker">
+                Voir l’artothèque <ArrowUpRight size={14} />
+              </Link>
+            </div>
           </Reveal>
         </div>
       </main>
