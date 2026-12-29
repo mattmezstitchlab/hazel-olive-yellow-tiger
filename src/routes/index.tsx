@@ -1,13 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { Landing } from "@/components/aime/landing";
-import { getPublicSite } from "@/lib/atelier/server";
+import { WeddingLanding } from "@/components/wedding/landing";
 
 export const Route = createFileRoute("/")({
-  loader: () => getPublicSite(),
-  component: Home,
+  component: WeddingLandingRoute,
 });
 
-function Home() {
-  const site = Route.useLoaderData();
-  return <Landing site={site} />;
+function WeddingLandingRoute() {
+  return <WeddingLanding />;
 }
