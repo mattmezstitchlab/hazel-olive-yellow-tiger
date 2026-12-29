@@ -10,17 +10,30 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AimeRouteImport } from './routes/aime'
 import { Route as AimeOsRouteImport } from './routes/aime-os'
 import { Route as ApplicationsRouteImport } from './routes/applications'
 import { Route as ArtothChar232queRouteImport } from './routes/artothèque'
 import { Route as AssistanceRouteImport } from './routes/assistance'
 import { Route as AtelierRouteImport } from './routes/atelier'
+import { Route as AtelierMariageRouteImport } from './routes/atelier-mariage'
+import { Route as BuilderRouteImport } from './routes/builder'
 import { Route as CompteRouteImport } from './routes/compte'
+import { Route as DemoRouteImport } from './routes/demo'
+import { Route as FonctionnalitesRouteImport } from './routes/fonctionnalites'
+import { Route as InvitesRouteImport } from './routes/invites'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as ManifesteRouteImport } from './routes/manifeste'
 import { Route as MetiersRouteImport } from './routes/metiers'
+import { Route as ModelesRouteImport } from './routes/modeles'
+import { Route as MonEspaceRouteImport } from './routes/mon-espace'
+import { Route as PrestatairesRouteImport } from './routes/prestataires'
 import { Route as RechercheRouteImport } from './routes/recherche'
+import { Route as TarifsRouteImport } from './routes/tarifs'
 import { Route as TechnologiesRouteImport } from './routes/technologies'
+import { Route as WeddingRouteImport } from './routes/wedding'
+import { Route as InvitationTokenRouteImport } from './routes/invitation.$token'
+import { Route as MariageSlugRouteImport } from './routes/mariage.$slug'
 import { Route as MetiersSlugRouteImport } from './routes/metiers.$slug'
 import { Route as PageSlugRouteImport } from './routes/page.$slug'
 import { Route as ProjetSlugRouteImport } from './routes/projet.$slug'
@@ -29,6 +42,11 @@ import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AimeRoute = AimeRouteImport.update({
+  id: '/aime',
+  path: '/aime',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AimeOsRoute = AimeOsRouteImport.update({
@@ -56,9 +74,34 @@ const AtelierRoute = AtelierRouteImport.update({
   path: '/atelier',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AtelierMariageRoute = AtelierMariageRouteImport.update({
+  id: '/atelier-mariage',
+  path: '/atelier-mariage',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BuilderRoute = BuilderRouteImport.update({
+  id: '/builder',
+  path: '/builder',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const CompteRoute = CompteRouteImport.update({
   id: '/compte',
   path: '/compte',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DemoRoute = DemoRouteImport.update({
+  id: '/demo',
+  path: '/demo',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FonctionnalitesRoute = FonctionnalitesRouteImport.update({
+  id: '/fonctionnalites',
+  path: '/fonctionnalites',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const InvitesRoute = InvitesRouteImport.update({
+  id: '/invites',
+  path: '/invites',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LoginRoute = LoginRouteImport.update({
@@ -76,14 +119,49 @@ const MetiersRoute = MetiersRouteImport.update({
   path: '/metiers',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ModelesRoute = ModelesRouteImport.update({
+  id: '/modeles',
+  path: '/modeles',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MonEspaceRoute = MonEspaceRouteImport.update({
+  id: '/mon-espace',
+  path: '/mon-espace',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PrestatairesRoute = PrestatairesRouteImport.update({
+  id: '/prestataires',
+  path: '/prestataires',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const RechercheRoute = RechercheRouteImport.update({
   id: '/recherche',
   path: '/recherche',
   getParentRoute: () => rootRouteImport,
 } as any)
+const TarifsRoute = TarifsRouteImport.update({
+  id: '/tarifs',
+  path: '/tarifs',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const TechnologiesRoute = TechnologiesRouteImport.update({
   id: '/technologies',
   path: '/technologies',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const WeddingRoute = WeddingRouteImport.update({
+  id: '/wedding',
+  path: '/wedding',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const InvitationTokenRoute = InvitationTokenRouteImport.update({
+  id: '/invitation/$token',
+  path: '/invitation/$token',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MariageSlugRoute = MariageSlugRouteImport.update({
+  id: '/mariage/$slug',
+  path: '/mariage/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
 const MetiersSlugRoute = MetiersSlugRouteImport.update({
@@ -109,17 +187,30 @@ const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/aime': typeof AimeRoute
   '/aime-os': typeof AimeOsRoute
   '/applications': typeof ApplicationsRoute
   '/artothèque': typeof ArtothChar232queRoute
   '/assistance': typeof AssistanceRoute
   '/atelier': typeof AtelierRoute
+  '/atelier-mariage': typeof AtelierMariageRoute
+  '/builder': typeof BuilderRoute
   '/compte': typeof CompteRoute
+  '/demo': typeof DemoRoute
+  '/fonctionnalites': typeof FonctionnalitesRoute
+  '/invites': typeof InvitesRoute
   '/login': typeof LoginRoute
   '/manifeste': typeof ManifesteRoute
   '/metiers': typeof MetiersRouteWithChildren
+  '/modeles': typeof ModelesRoute
+  '/mon-espace': typeof MonEspaceRoute
+  '/prestataires': typeof PrestatairesRoute
   '/recherche': typeof RechercheRoute
+  '/tarifs': typeof TarifsRoute
   '/technologies': typeof TechnologiesRoute
+  '/wedding': typeof WeddingRoute
+  '/invitation/$token': typeof InvitationTokenRoute
+  '/mariage/$slug': typeof MariageSlugRoute
   '/metiers/$slug': typeof MetiersSlugRoute
   '/page/$slug': typeof PageSlugRoute
   '/projet/$slug': typeof ProjetSlugRoute
@@ -127,17 +218,30 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/aime': typeof AimeRoute
   '/aime-os': typeof AimeOsRoute
   '/applications': typeof ApplicationsRoute
   '/artothèque': typeof ArtothChar232queRoute
   '/assistance': typeof AssistanceRoute
   '/atelier': typeof AtelierRoute
+  '/atelier-mariage': typeof AtelierMariageRoute
+  '/builder': typeof BuilderRoute
   '/compte': typeof CompteRoute
+  '/demo': typeof DemoRoute
+  '/fonctionnalites': typeof FonctionnalitesRoute
+  '/invites': typeof InvitesRoute
   '/login': typeof LoginRoute
   '/manifeste': typeof ManifesteRoute
   '/metiers': typeof MetiersRouteWithChildren
+  '/modeles': typeof ModelesRoute
+  '/mon-espace': typeof MonEspaceRoute
+  '/prestataires': typeof PrestatairesRoute
   '/recherche': typeof RechercheRoute
+  '/tarifs': typeof TarifsRoute
   '/technologies': typeof TechnologiesRoute
+  '/wedding': typeof WeddingRoute
+  '/invitation/$token': typeof InvitationTokenRoute
+  '/mariage/$slug': typeof MariageSlugRoute
   '/metiers/$slug': typeof MetiersSlugRoute
   '/page/$slug': typeof PageSlugRoute
   '/projet/$slug': typeof ProjetSlugRoute
@@ -146,17 +250,30 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/aime': typeof AimeRoute
   '/aime-os': typeof AimeOsRoute
   '/applications': typeof ApplicationsRoute
   '/artothèque': typeof ArtothChar232queRoute
   '/assistance': typeof AssistanceRoute
   '/atelier': typeof AtelierRoute
+  '/atelier-mariage': typeof AtelierMariageRoute
+  '/builder': typeof BuilderRoute
   '/compte': typeof CompteRoute
+  '/demo': typeof DemoRoute
+  '/fonctionnalites': typeof FonctionnalitesRoute
+  '/invites': typeof InvitesRoute
   '/login': typeof LoginRoute
   '/manifeste': typeof ManifesteRoute
   '/metiers': typeof MetiersRouteWithChildren
+  '/modeles': typeof ModelesRoute
+  '/mon-espace': typeof MonEspaceRoute
+  '/prestataires': typeof PrestatairesRoute
   '/recherche': typeof RechercheRoute
+  '/tarifs': typeof TarifsRoute
   '/technologies': typeof TechnologiesRoute
+  '/wedding': typeof WeddingRoute
+  '/invitation/$token': typeof InvitationTokenRoute
+  '/mariage/$slug': typeof MariageSlugRoute
   '/metiers/$slug': typeof MetiersSlugRoute
   '/page/$slug': typeof PageSlugRoute
   '/projet/$slug': typeof ProjetSlugRoute
@@ -166,17 +283,30 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/aime'
     | '/aime-os'
     | '/applications'
     | '/artothèque'
     | '/assistance'
     | '/atelier'
+    | '/atelier-mariage'
+    | '/builder'
     | '/compte'
+    | '/demo'
+    | '/fonctionnalites'
+    | '/invites'
     | '/login'
     | '/manifeste'
     | '/metiers'
+    | '/modeles'
+    | '/mon-espace'
+    | '/prestataires'
     | '/recherche'
+    | '/tarifs'
     | '/technologies'
+    | '/wedding'
+    | '/invitation/$token'
+    | '/mariage/$slug'
     | '/metiers/$slug'
     | '/page/$slug'
     | '/projet/$slug'
@@ -184,17 +314,30 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/aime'
     | '/aime-os'
     | '/applications'
     | '/artothèque'
     | '/assistance'
     | '/atelier'
+    | '/atelier-mariage'
+    | '/builder'
     | '/compte'
+    | '/demo'
+    | '/fonctionnalites'
+    | '/invites'
     | '/login'
     | '/manifeste'
     | '/metiers'
+    | '/modeles'
+    | '/mon-espace'
+    | '/prestataires'
     | '/recherche'
+    | '/tarifs'
     | '/technologies'
+    | '/wedding'
+    | '/invitation/$token'
+    | '/mariage/$slug'
     | '/metiers/$slug'
     | '/page/$slug'
     | '/projet/$slug'
@@ -202,17 +345,30 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
+    | '/aime'
     | '/aime-os'
     | '/applications'
     | '/artothèque'
     | '/assistance'
     | '/atelier'
+    | '/atelier-mariage'
+    | '/builder'
     | '/compte'
+    | '/demo'
+    | '/fonctionnalites'
+    | '/invites'
     | '/login'
     | '/manifeste'
     | '/metiers'
+    | '/modeles'
+    | '/mon-espace'
+    | '/prestataires'
     | '/recherche'
+    | '/tarifs'
     | '/technologies'
+    | '/wedding'
+    | '/invitation/$token'
+    | '/mariage/$slug'
     | '/metiers/$slug'
     | '/page/$slug'
     | '/projet/$slug'
@@ -221,17 +377,30 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AimeRoute: typeof AimeRoute
   AimeOsRoute: typeof AimeOsRoute
   ApplicationsRoute: typeof ApplicationsRoute
   ArtothChar232queRoute: typeof ArtothChar232queRoute
   AssistanceRoute: typeof AssistanceRoute
   AtelierRoute: typeof AtelierRoute
+  AtelierMariageRoute: typeof AtelierMariageRoute
+  BuilderRoute: typeof BuilderRoute
   CompteRoute: typeof CompteRoute
+  DemoRoute: typeof DemoRoute
+  FonctionnalitesRoute: typeof FonctionnalitesRoute
+  InvitesRoute: typeof InvitesRoute
   LoginRoute: typeof LoginRoute
   ManifesteRoute: typeof ManifesteRoute
   MetiersRoute: typeof MetiersRouteWithChildren
+  ModelesRoute: typeof ModelesRoute
+  MonEspaceRoute: typeof MonEspaceRoute
+  PrestatairesRoute: typeof PrestatairesRoute
   RechercheRoute: typeof RechercheRoute
+  TarifsRoute: typeof TarifsRoute
   TechnologiesRoute: typeof TechnologiesRoute
+  WeddingRoute: typeof WeddingRoute
+  InvitationTokenRoute: typeof InvitationTokenRoute
+  MariageSlugRoute: typeof MariageSlugRoute
   PageSlugRoute: typeof PageSlugRoute
   ProjetSlugRoute: typeof ProjetSlugRoute
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
@@ -244,6 +413,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/aime': {
+      id: '/aime'
+      path: '/aime'
+      fullPath: '/aime'
+      preLoaderRoute: typeof AimeRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/aime-os': {
@@ -281,11 +457,46 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AtelierRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/atelier-mariage': {
+      id: '/atelier-mariage'
+      path: '/atelier-mariage'
+      fullPath: '/atelier-mariage'
+      preLoaderRoute: typeof AtelierMariageRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/builder': {
+      id: '/builder'
+      path: '/builder'
+      fullPath: '/builder'
+      preLoaderRoute: typeof BuilderRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/compte': {
       id: '/compte'
       path: '/compte'
       fullPath: '/compte'
       preLoaderRoute: typeof CompteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/demo': {
+      id: '/demo'
+      path: '/demo'
+      fullPath: '/demo'
+      preLoaderRoute: typeof DemoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/fonctionnalites': {
+      id: '/fonctionnalites'
+      path: '/fonctionnalites'
+      fullPath: '/fonctionnalites'
+      preLoaderRoute: typeof FonctionnalitesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/invites': {
+      id: '/invites'
+      path: '/invites'
+      fullPath: '/invites'
+      preLoaderRoute: typeof InvitesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/login': {
@@ -309,6 +520,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MetiersRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/modeles': {
+      id: '/modeles'
+      path: '/modeles'
+      fullPath: '/modeles'
+      preLoaderRoute: typeof ModelesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/mon-espace': {
+      id: '/mon-espace'
+      path: '/mon-espace'
+      fullPath: '/mon-espace'
+      preLoaderRoute: typeof MonEspaceRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/prestataires': {
+      id: '/prestataires'
+      path: '/prestataires'
+      fullPath: '/prestataires'
+      preLoaderRoute: typeof PrestatairesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/recherche': {
       id: '/recherche'
       path: '/recherche'
@@ -316,11 +548,39 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof RechercheRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/tarifs': {
+      id: '/tarifs'
+      path: '/tarifs'
+      fullPath: '/tarifs'
+      preLoaderRoute: typeof TarifsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/technologies': {
       id: '/technologies'
       path: '/technologies'
       fullPath: '/technologies'
       preLoaderRoute: typeof TechnologiesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/wedding': {
+      id: '/wedding'
+      path: '/wedding'
+      fullPath: '/wedding'
+      preLoaderRoute: typeof WeddingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/invitation/$token': {
+      id: '/invitation/$token'
+      path: '/invitation/$token'
+      fullPath: '/invitation/$token'
+      preLoaderRoute: typeof InvitationTokenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/mariage/$slug': {
+      id: '/mariage/$slug'
+      path: '/mariage/$slug'
+      fullPath: '/mariage/$slug'
+      preLoaderRoute: typeof MariageSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/metiers/$slug': {
@@ -367,17 +627,30 @@ const MetiersRouteWithChildren =
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AimeRoute: AimeRoute,
   AimeOsRoute: AimeOsRoute,
   ApplicationsRoute: ApplicationsRoute,
   ArtothChar232queRoute: ArtothChar232queRoute,
   AssistanceRoute: AssistanceRoute,
   AtelierRoute: AtelierRoute,
+  AtelierMariageRoute: AtelierMariageRoute,
+  BuilderRoute: BuilderRoute,
   CompteRoute: CompteRoute,
+  DemoRoute: DemoRoute,
+  FonctionnalitesRoute: FonctionnalitesRoute,
+  InvitesRoute: InvitesRoute,
   LoginRoute: LoginRoute,
   ManifesteRoute: ManifesteRoute,
   MetiersRoute: MetiersRouteWithChildren,
+  ModelesRoute: ModelesRoute,
+  MonEspaceRoute: MonEspaceRoute,
+  PrestatairesRoute: PrestatairesRoute,
   RechercheRoute: RechercheRoute,
+  TarifsRoute: TarifsRoute,
   TechnologiesRoute: TechnologiesRoute,
+  WeddingRoute: WeddingRoute,
+  InvitationTokenRoute: InvitationTokenRoute,
+  MariageSlugRoute: MariageSlugRoute,
   PageSlugRoute: PageSlugRoute,
   ProjetSlugRoute: ProjetSlugRoute,
   ApiAuthSplatRoute: ApiAuthSplatRoute,
